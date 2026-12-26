@@ -9,6 +9,8 @@ import type {
   DatabaseSimConfig,
   DatabaseSimResult,
 } from '../types/database';
+import { MissionPanel } from './MissionPanel';
+import { PlaybackBar } from './PlaybackBar';
 
 const SAMPLE_KEYS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
 
@@ -26,7 +28,15 @@ const SCENARIO_MODES: Array<{
 
 const LEAF_X = [85, 242, 398, 555];
 
-export function DatabaseLab() {
+interface DatabaseLabProps {
+  completedIds: Set<string>;
+  onCompleteMissions: (ids: string[]) => void;
+}
+
+export function DatabaseLab({
+  completedIds,
+  onCompleteMissions,
+}: DatabaseLabProps) {
   const [config, setConfig] = useState<DatabaseSimConfig>(
     DEFAULT_DATABASE_CONFIG
   );
@@ -38,26 +48,6 @@ export function DatabaseLab() {
     () => result.events.length - 1
   );
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [completedMissions, setCompletedMissions] = useState<Set<string>>(
-    () => new Set()
-  );
-
-  const evaluateMissions = useCallback(
-    (nextResult: DatabaseSimResult, usedConfig: DatabaseSimConfig) => {
-      setCompletedMissions((prev) => {
-        const next = new Set(prev);
-        let changed = false;
-        for (const m of DATABASE_CHALLENGES) {
-          if (!next.has(m.id) && m.check(nextResult, usedConfig)) {
-            next.add(m.id);
-            changed = true;
-          }
-        }
-        return changed ? next : prev;
-      });
-    },
-    []
-  );
 
   const runWithConfig = useCallback(
     (nextConfig: DatabaseSimConfig) => {
@@ -68,9 +58,13 @@ export function DatabaseLab() {
       setResult(nextResult);
       setCurrentIndex(0);
       setIsPlaying(true);
-      evaluateMissions(nextResult, nextConfig);
+
+      const newlyCompleted = DATABASE_CHALLENGES.filter((m) =>
+        m.check(nextResult, nextConfig)
+      ).map((m) => m.id);
+      onCompleteMissions(newlyCompleted);
     },
-    [evaluateMissions, runCounter]
+    [onCompleteMissions, runCounter]
   );
 
   const handleRun = useCallback(() => {
@@ -358,56 +352,32 @@ export function DatabaseLab() {
             </svg>
           </div>
 
-          <div className="playback-bar">
-            <div className="btn-row">
-              <button
-                id="db-step-prev"
-                type="button"
-                className="btn btn-compact"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setCurrentIndex((prev) => Math.max(0, prev - 1));
-                }}
-                disabled={currentIndex <= 0}
-              >
-                이전 단계
-              </button>
-              <button
-                id="db-play-pause"
-                type="button"
-                className="btn btn-compact"
-                onClick={() => {
-                  if (isPlaying) {
-                    setIsPlaying(false);
-                    return;
-                  }
-                  if (currentIndex >= result.events.length - 1) {
-                    setCurrentIndex(0);
-                  }
-                  setIsPlaying(true);
-                }}
-              >
-                {isPlaying ? '일시정지' : '다시 재생'}
-              </button>
-              <button
-                id="db-step-next"
-                type="button"
-                className="btn btn-compact"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setCurrentIndex((prev) =>
-                    Math.min(result.events.length - 1, prev + 1)
-                  );
-                }}
-                disabled={currentIndex >= result.events.length - 1}
-              >
-                다음 단계
-              </button>
-            </div>
-            <span className="playback-status">
-              단계 {currentIndex + 1} / {result.events.length}
-            </span>
-          </div>
+          <PlaybackBar
+            idPrefix="db"
+            currentIndex={currentIndex}
+            totalSteps={result.events.length}
+            isPlaying={isPlaying}
+            onPrev={() => {
+              setIsPlaying(false);
+              setCurrentIndex((prev) => Math.max(0, prev - 1));
+            }}
+            onTogglePlay={() => {
+              if (isPlaying) {
+                setIsPlaying(false);
+                return;
+              }
+              if (currentIndex >= result.events.length - 1) {
+                setCurrentIndex(0);
+              }
+              setIsPlaying(true);
+            }}
+            onNext={() => {
+              setIsPlaying(false);
+              setCurrentIndex((prev) =>
+                Math.min(result.events.length - 1, prev + 1)
+              );
+            }}
+          />
 
           <div className={`result-banner ${isDanger ? 'error' : 'success'}`}>
             <span>{result.summary}</span>
@@ -599,37 +569,11 @@ export function DatabaseLab() {
           </div>
         </section>
 
-        <section className="panel" aria-label="Stage 4 실전 미션">
-          <div className="panel-header">
-            <h2 className="panel-title">실전 DB 미션</h2>
-            <span className="panel-meta">
-              {completedMissions.size} / {DATABASE_CHALLENGES.length} 완료
-            </span>
-          </div>
-
-          <div className="challenge-list">
-            {DATABASE_CHALLENGES.map((challenge) => {
-              const done = completedMissions.has(challenge.id);
-              return (
-                <div
-                  key={challenge.id}
-                  className={`challenge-item ${done ? 'completed' : ''}`}
-                >
-                  <div className="challenge-top">
-                    <span className="challenge-title">{challenge.title}</span>
-                    <span className="challenge-badge">
-                      {done ? '완료' : '진행 전'}
-                    </span>
-                  </div>
-                  <p className="challenge-goal">{challenge.goal}</p>
-                  {!done && (
-                    <p className="challenge-hint">힌트: {challenge.hint}</p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <MissionPanel
+          title="실전 DB 미션"
+          missions={DATABASE_CHALLENGES}
+          completedIds={completedIds}
+        />
       </div>
     </div>
   );

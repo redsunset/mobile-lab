@@ -12,6 +12,8 @@ import type {
   LockMode,
   ThreadActionType,
 } from '../types/concurrency';
+import { MissionPanel } from './MissionPanel';
+import { PlaybackBar } from './PlaybackBar';
 
 const LOCK_MODES: Array<{
   id: LockMode;
@@ -36,7 +38,15 @@ const ACTION_CLASS: Record<ThreadActionType, string> = {
   DEADLOCK: 'chip-error',
 };
 
-export function ConcurrencyLab() {
+interface ConcurrencyLabProps {
+  completedIds: Set<string>;
+  onCompleteMissions: (ids: string[]) => void;
+}
+
+export function ConcurrencyLab({
+  completedIds,
+  onCompleteMissions,
+}: ConcurrencyLabProps) {
   const [config, setConfig] = useState<ConcurrencySimConfig>(
     DEFAULT_CONCURRENCY_CONFIG
   );
@@ -50,26 +60,6 @@ export function ConcurrencyLab() {
     () => result.events.length - 1
   );
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [completedMissions, setCompletedMissions] = useState<Set<string>>(
-    () => new Set()
-  );
-
-  const evaluateMissions = useCallback(
-    (nextResult: ConcurrencySimResult, usedConfig: ConcurrencySimConfig) => {
-      setCompletedMissions((prev) => {
-        const next = new Set(prev);
-        let changed = false;
-        for (const m of CONCURRENCY_CHALLENGES) {
-          if (!next.has(m.id) && m.check(nextResult, usedConfig)) {
-            next.add(m.id);
-            changed = true;
-          }
-        }
-        return changed ? next : prev;
-      });
-    },
-    []
-  );
 
   const runWithConfig = useCallback(
     (nextConfig: ConcurrencySimConfig) => {
@@ -81,9 +71,13 @@ export function ConcurrencyLab() {
       setStressSummary(null);
       setCurrentIndex(0);
       setIsPlaying(true);
-      evaluateMissions(nextResult, nextConfig);
+
+      const newlyCompleted = CONCURRENCY_CHALLENGES.filter((m) =>
+        m.check(nextResult, nextConfig)
+      ).map((m) => m.id);
+      onCompleteMissions(newlyCompleted);
     },
-    [evaluateMissions, runCounter]
+    [onCompleteMissions, runCounter]
   );
 
   const handleRun = useCallback(() => {
@@ -259,56 +253,32 @@ export function ConcurrencyLab() {
             })}
           </div>
 
-          <div className="playback-bar">
-            <div className="btn-row">
-              <button
-                id="conc-step-prev"
-                type="button"
-                className="btn btn-compact"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setCurrentIndex((prev) => Math.max(0, prev - 1));
-                }}
-                disabled={currentIndex <= 0}
-              >
-                이전 단계
-              </button>
-              <button
-                id="conc-play-pause"
-                type="button"
-                className="btn btn-compact"
-                onClick={() => {
-                  if (isPlaying) {
-                    setIsPlaying(false);
-                    return;
-                  }
-                  if (currentIndex >= result.events.length - 1) {
-                    setCurrentIndex(0);
-                  }
-                  setIsPlaying(true);
-                }}
-              >
-                {isPlaying ? '일시정지' : '다시 재생'}
-              </button>
-              <button
-                id="conc-step-next"
-                type="button"
-                className="btn btn-compact"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setCurrentIndex((prev) =>
-                    Math.min(result.events.length - 1, prev + 1)
-                  );
-                }}
-                disabled={currentIndex >= result.events.length - 1}
-              >
-                다음 단계
-              </button>
-            </div>
-            <span className="playback-status">
-              단계 {currentIndex + 1} / {result.events.length}
-            </span>
-          </div>
+          <PlaybackBar
+            idPrefix="conc"
+            currentIndex={currentIndex}
+            totalSteps={result.events.length}
+            isPlaying={isPlaying}
+            onPrev={() => {
+              setIsPlaying(false);
+              setCurrentIndex((prev) => Math.max(0, prev - 1));
+            }}
+            onTogglePlay={() => {
+              if (isPlaying) {
+                setIsPlaying(false);
+                return;
+              }
+              if (currentIndex >= result.events.length - 1) {
+                setCurrentIndex(0);
+              }
+              setIsPlaying(true);
+            }}
+            onNext={() => {
+              setIsPlaying(false);
+              setCurrentIndex((prev) =>
+                Math.min(result.events.length - 1, prev + 1)
+              );
+            }}
+          />
 
           <div
             className={`result-banner ${isHealthyOutcome ? 'success' : 'error'}`}
@@ -469,37 +439,11 @@ export function ConcurrencyLab() {
           </div>
         </section>
 
-        <section className="panel" aria-label="Stage 2 실전 미션">
-          <div className="panel-header">
-            <h2 className="panel-title">실전 동시성 미션</h2>
-            <span className="panel-meta">
-              {completedMissions.size} / {CONCURRENCY_CHALLENGES.length} 완료
-            </span>
-          </div>
-
-          <div className="challenge-list">
-            {CONCURRENCY_CHALLENGES.map((challenge) => {
-              const done = completedMissions.has(challenge.id);
-              return (
-                <div
-                  key={challenge.id}
-                  className={`challenge-item ${done ? 'completed' : ''}`}
-                >
-                  <div className="challenge-top">
-                    <span className="challenge-title">{challenge.title}</span>
-                    <span className="challenge-badge">
-                      {done ? '완료' : '진행 전'}
-                    </span>
-                  </div>
-                  <p className="challenge-goal">{challenge.goal}</p>
-                  {!done && (
-                    <p className="challenge-hint">힌트: {challenge.hint}</p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <MissionPanel
+          title="실전 동시성 미션"
+          missions={CONCURRENCY_CHALLENGES}
+          completedIds={completedIds}
+        />
       </div>
     </div>
   );

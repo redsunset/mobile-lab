@@ -10,6 +10,8 @@ import type {
   InfraSimConfig,
   InfraSimResult,
 } from '../types/infra';
+import { MissionPanel } from './MissionPanel';
+import { PlaybackBar } from './PlaybackBar';
 
 const INFRA_MODES: Array<{
   id: InfraScenarioMode;
@@ -24,7 +26,12 @@ const INFRA_MODES: Array<{
 
 const CIRCUIT_STATES: CircuitState[] = ['CLOSED', 'OPEN', 'HALF-OPEN'];
 
-export function InfraLab() {
+interface InfraLabProps {
+  completedIds: Set<string>;
+  onCompleteMissions: (ids: string[]) => void;
+}
+
+export function InfraLab({ completedIds, onCompleteMissions }: InfraLabProps) {
   const [config, setConfig] = useState<InfraSimConfig>(DEFAULT_INFRA_CONFIG);
   const [runCounter, setRunCounter] = useState(1);
   const [result, setResult] = useState<InfraSimResult>(() =>
@@ -34,26 +41,6 @@ export function InfraLab() {
     () => result.events.length - 1
   );
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [completedMissions, setCompletedMissions] = useState<Set<string>>(
-    () => new Set()
-  );
-
-  const evaluateMissions = useCallback(
-    (nextResult: InfraSimResult, usedConfig: InfraSimConfig) => {
-      setCompletedMissions((prev) => {
-        const next = new Set(prev);
-        let changed = false;
-        for (const m of INFRA_CHALLENGES) {
-          if (!next.has(m.id) && m.check(nextResult, usedConfig)) {
-            next.add(m.id);
-            changed = true;
-          }
-        }
-        return changed ? next : prev;
-      });
-    },
-    []
-  );
 
   const runWithConfig = useCallback(
     (nextConfig: InfraSimConfig) => {
@@ -64,9 +51,13 @@ export function InfraLab() {
       setResult(nextResult);
       setCurrentIndex(0);
       setIsPlaying(true);
-      evaluateMissions(nextResult, nextConfig);
+
+      const newlyCompleted = INFRA_CHALLENGES.filter((m) =>
+        m.check(nextResult, nextConfig)
+      ).map((m) => m.id);
+      onCompleteMissions(newlyCompleted);
     },
-    [evaluateMissions, runCounter]
+    [onCompleteMissions, runCounter]
   );
 
   const handleRun = useCallback(() => {
@@ -239,56 +230,32 @@ export function InfraLab() {
             )}
           </div>
 
-          <div className="playback-bar">
-            <div className="btn-row">
-              <button
-                id="infra-step-prev"
-                type="button"
-                className="btn btn-compact"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setCurrentIndex((prev) => Math.max(0, prev - 1));
-                }}
-                disabled={currentIndex <= 0}
-              >
-                이전 단계
-              </button>
-              <button
-                id="infra-play-pause"
-                type="button"
-                className="btn btn-compact"
-                onClick={() => {
-                  if (isPlaying) {
-                    setIsPlaying(false);
-                    return;
-                  }
-                  if (currentIndex >= result.events.length - 1) {
-                    setCurrentIndex(0);
-                  }
-                  setIsPlaying(true);
-                }}
-              >
-                {isPlaying ? '일시정지' : '다시 재생'}
-              </button>
-              <button
-                id="infra-step-next"
-                type="button"
-                className="btn btn-compact"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setCurrentIndex((prev) =>
-                    Math.min(result.events.length - 1, prev + 1)
-                  );
-                }}
-                disabled={currentIndex >= result.events.length - 1}
-              >
-                다음 단계
-              </button>
-            </div>
-            <span className="playback-status">
-              단계 {currentIndex + 1} / {result.events.length}
-            </span>
-          </div>
+          <PlaybackBar
+            idPrefix="infra"
+            currentIndex={currentIndex}
+            totalSteps={result.events.length}
+            isPlaying={isPlaying}
+            onPrev={() => {
+              setIsPlaying(false);
+              setCurrentIndex((prev) => Math.max(0, prev - 1));
+            }}
+            onTogglePlay={() => {
+              if (isPlaying) {
+                setIsPlaying(false);
+                return;
+              }
+              if (currentIndex >= result.events.length - 1) {
+                setCurrentIndex(0);
+              }
+              setIsPlaying(true);
+            }}
+            onNext={() => {
+              setIsPlaying(false);
+              setCurrentIndex((prev) =>
+                Math.min(result.events.length - 1, prev + 1)
+              );
+            }}
+          />
 
           <div className={`result-banner ${isDanger ? 'error' : 'success'}`}>
             <span>{result.summary}</span>
@@ -482,37 +449,11 @@ export function InfraLab() {
           </div>
         </section>
 
-        <section className="panel" aria-label="Stage 5 실전 SRE 미션">
-          <div className="panel-header">
-            <h2 className="panel-title">실전 SRE 미션</h2>
-            <span className="panel-meta">
-              {completedMissions.size} / {INFRA_CHALLENGES.length} 완료
-            </span>
-          </div>
-
-          <div className="challenge-list">
-            {INFRA_CHALLENGES.map((challenge) => {
-              const done = completedMissions.has(challenge.id);
-              return (
-                <div
-                  key={challenge.id}
-                  className={`challenge-item ${done ? 'completed' : ''}`}
-                >
-                  <div className="challenge-top">
-                    <span className="challenge-title">{challenge.title}</span>
-                    <span className="challenge-badge">
-                      {done ? '완료' : '진행 전'}
-                    </span>
-                  </div>
-                  <p className="challenge-goal">{challenge.goal}</p>
-                  {!done && (
-                    <p className="challenge-hint">힌트: {challenge.hint}</p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <MissionPanel
+          title="실전 SRE 미션"
+          missions={INFRA_CHALLENGES}
+          completedIds={completedIds}
+        />
       </div>
     </div>
   );

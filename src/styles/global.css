@@ -1201,6 +1201,53 @@ select {
   font-weight: 600;
 }
 
+/* Header Global Progress & Share Actions */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.progress-pill {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  color: var(--ink-secondary);
+}
+
+.progress-pill.all-done {
+  background: var(--status-success-soft);
+  color: var(--status-success);
+}
+
+.header-action-btn {
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.header-action-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.stage-done-mark {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--status-success);
+}
+
+
 
 
 
