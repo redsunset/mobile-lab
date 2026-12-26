@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChallengeBar } from './components/ChallengeBar';
+import { ConcurrencyLab } from './components/ConcurrencyLab';
 import { ControlPanel } from './components/ControlPanel';
 import { Header } from './components/Header';
 import { LatencyBreakdown } from './components/LatencyBreakdown';
@@ -161,7 +162,7 @@ export function App() {
           <p className="stage-desc">{activeStage.summary}</p>
         </div>
 
-        {activeStage.status === 'available' ? (
+        {activeStage.id === 'stage-1-network' ? (
           <div className="workspace-grid">
             <div className="column-stack">
               {/* Topology & Playback */}
@@ -251,6 +252,8 @@ export function App() {
               />
             </div>
           </div>
+        ) : activeStage.id === 'stage-2-concurrency' ? (
+          <ConcurrencyLab />
         ) : (
           <section className="panel roadmap-panel">
             <div className="roadmap-meta">{activeStage.domain} · 준비 중</div>

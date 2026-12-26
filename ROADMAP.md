@@ -40,14 +40,14 @@ AI로 프로토타입을 빠르게 만들 수 있는 시대에, 실제 사용자
   - 서버 장애 주입 및 로드밸런서 전략 비교 (단순 Round-Robin `502` vs Health Check 페일오버 `200`)
 - [x] 인터랙티브 토폴로지 캔버스, 구간별 지연 시간 Waterfall, 패킷 헤더 분석기, 3종 실전 미션
 - [x] GitHub Actions 기반 GitHub Pages 자동 배포
-- [ ] *(고도화)* 시뮬레이션 엔진 단위 테스트(Vitest) 추가
+- [x] *(고도화)* 시뮬레이션 엔진 단위 테스트(Vitest) 및 CI 자동 검증 추가
 - [ ] *(고도화)* HTTP/1.1 Keep-Alive vs HTTP/2 멀티플렉싱(HoL Blocking) 비교 모드
 - [ ] *(고도화)* TCP 혼잡 제어(Slow Start / AIMD) 그래프 또는 특정 패킷 직접 클릭 드롭 기능
 
 ### Stage 2 · 서버 동시성 & 락 *(OS · 백엔드)*
-- [ ] 선착순 쿠폰 재고에 여러 요청(스레드)이 동시 진입하는 타임라인 시뮬레이터
-- [ ] 락 없이 실행 시 Race Condition(초과 발급) 재현
-- [ ] Mutex / Semaphore / 락 순서 꼬임에 의한 Deadlock 재현 및 해결 미션
+- [x] 선착순 쿠폰 재고에 여러 요청(스레드)이 동시 진입하는 타임라인(스윔레인) 시뮬레이터
+- [x] 락 없이 실행 시 Race Condition(초과 발급) 재현
+- [x] Mutex / Semaphore(허용 2) / Deadlock 버그(A↔B 순환 대기) / 락 순서 통일(A→B) 해결 및 3종 실전 미션
 
 ### Stage 3 · 메모리 & 캐시 계층 *(컴퓨터구조 · 성능)*
 - [ ] LRU / LFU 캐시 히트·미스 및 TTL 만료 시뮬레이터

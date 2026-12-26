@@ -741,3 +741,146 @@ select {
   font-size: 0.88rem;
   color: var(--ink-secondary);
 }
+
+/* Stage 2: Concurrency Shared Memory & Thread Swimlanes */
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+@media (min-width: 560px) {
+  .memory-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.memory-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+}
+
+.memory-card.memory-danger {
+  background: var(--status-error-soft);
+  border-color: hsl(354, 62%, 76%);
+}
+
+.memory-label {
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+}
+
+.memory-value {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.2;
+}
+
+.memory-card.memory-danger .memory-value,
+.memory-card.memory-danger .memory-lock-text {
+  color: var(--status-error);
+}
+
+.memory-lock-text {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  word-break: break-word;
+}
+
+.swimlane-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.swimlane-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.swimlane-tid {
+  flex: 0 0 34px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.swimlane-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.swimlane-empty {
+  font-size: 0.76rem;
+  color: var(--ink-tertiary);
+}
+
+.thread-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+.thread-chip:hover {
+  transform: translateY(-1px);
+}
+
+.thread-chip.selected {
+  border-color: var(--ink-primary);
+  box-shadow: 0 0 0 1px var(--ink-primary);
+  font-weight: 600;
+}
+
+.thread-chip.future {
+  opacity: 0.4;
+}
+
+.chip-tick {
+  font-size: 0.68rem;
+  opacity: 0.72;
+}
+
+.chip-read { background: var(--phase-dns-soft); color: var(--phase-dns); border-color: transparent; }
+.chip-write { background: var(--status-warn-soft); color: var(--status-warn); border-color: transparent; }
+.chip-lock { background: var(--phase-tcp-soft); color: var(--phase-tcp); border-color: transparent; }
+.chip-wait { background: var(--bg-muted); color: var(--ink-secondary); border-color: var(--border-subtle); }
+.chip-release { background: var(--bg-surface); color: var(--ink-secondary); }
+.chip-success { background: var(--status-success-soft); color: var(--status-success); border-color: transparent; }
+.chip-neutral { background: var(--bg-muted); color: var(--ink-tertiary); border-color: transparent; }
+.chip-error { background: var(--status-error-soft); color: var(--status-error); border-color: transparent; }
+
+.mode-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+

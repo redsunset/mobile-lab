@@ -19,7 +19,7 @@ export const STAGES: StageDefinition[] = [
     domain: 'OS · 백엔드',
     summary:
       '선착순 쿠폰 요청이 동시에 몰릴 때 발생하는 Race Condition과 Deadlock을 재현하고 Mutex/Semaphore로 해결합니다.',
-    status: 'coming-soon',
+    status: 'available',
   },
   {
     id: 'stage-3-cache',
