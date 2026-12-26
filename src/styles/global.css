@@ -1087,6 +1087,121 @@ select {
   white-space: nowrap;
 }
 
+/* Stage 5: SRE Token Bucket, Circuit Breaker, HPA Pods */
+.infra-visual-box {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.token-dots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 6px;
+}
+
+.token-pill {
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid var(--border-subtle);
+}
+
+.token-pill.filled {
+  background: var(--status-success-soft);
+  border-color: hsl(154, 48%, 70%);
+  color: var(--status-success);
+}
+
+.token-pill.empty {
+  background: var(--bg-surface);
+  border-style: dashed;
+  color: var(--ink-tertiary);
+}
+
+.cb-state-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.cb-node {
+  padding: 12px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink-tertiary);
+}
+
+.cb-node.active {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.cb-node.cb-open {
+  background: var(--status-error-soft);
+  border-color: var(--status-error);
+  color: var(--status-error);
+}
+
+.pod-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .pod-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.pod-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 6px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-tertiary);
+}
+
+.pod-card.active {
+  border-style: solid;
+  border-color: hsl(154, 48%, 70%);
+  background: var(--status-success-soft);
+  color: var(--status-success);
+}
+
+.pod-card.hot {
+  border-color: var(--status-error);
+  background: var(--status-error-soft);
+  color: var(--status-error);
+}
+
+.pod-name {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.pod-status {
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+
 
 
 

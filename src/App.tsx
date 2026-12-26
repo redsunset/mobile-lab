@@ -5,6 +5,7 @@ import { ConcurrencyLab } from './components/ConcurrencyLab';
 import { ControlPanel } from './components/ControlPanel';
 import { DatabaseLab } from './components/DatabaseLab';
 import { Header } from './components/Header';
+import { InfraLab } from './components/InfraLab';
 import { LatencyBreakdown } from './components/LatencyBreakdown';
 import { NetworkCanvas } from './components/NetworkCanvas';
 import { PacketInspector } from './components/PacketInspector';
@@ -348,22 +349,7 @@ export function App() {
         ) : activeStage.id === 'stage-4-database' ? (
           <DatabaseLab />
         ) : (
-          <section className="panel roadmap-panel">
-            <div className="roadmap-meta">{activeStage.domain} · 준비 중</div>
-            <h2 className="panel-title">다음 시리즈로 연결될 랩입니다</h2>
-            <p className="roadmap-note">
-              Stage 1에서 로드밸런서를 통과해 App Server에 도착한 요청이 바로 이
-              단계로 이어집니다. Stage 1을 다듬은 뒤 차례대로 구현할 예정입니다.
-            </p>
-            <button
-              id="btn-back-to-stage-1"
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setActiveStageId('stage-1-network')}
-            >
-              Stage 1 · 네트워크 입구로 돌아가기
-            </button>
-          </section>
+          <InfraLab />
         )}
       </main>
     </div>

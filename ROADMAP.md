@@ -60,9 +60,9 @@ AI로 프로토타입을 빠르게 만들 수 있는 시대에, 실제 사용자
 - [x] 트랜잭션 격리 수준(READ UNCOMMITTED Dirty Read vs MVCC READ COMMITTED) 재현 및 3종 미션
 
 ### Stage 5 · 트래픽 제어 & SRE *(인프라 · 분산시스템)*
-- [ ] Token Bucket / Sliding Window Rate Limiter 체험
-- [ ] Circuit Breaker 상태 전이(Closed → Open → Half-Open)로 연쇄 장애 차단
-- [ ] 트래픽 급증 시 오토스케일링 및 지연 시간 안정화 시뮬레이션
+- [x] Token Bucket Rate Limiter (`429 Too Many Requests`) 잔량 게이지 시뮬레이터
+- [x] Circuit Breaker 상태 전이(`CLOSED → OPEN → HALF-OPEN → CLOSED`)로 연쇄 장애 차단 및 자동 복구
+- [x] 트래픽 급증 시 HPA 오토스케일링(2→6→2 파드) 및 지연 시간 안정화 시뮬레이션 + 3종 미션
 
 ---
 

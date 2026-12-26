@@ -13,7 +13,7 @@
 - **Stage 2 · 서버 동시성 & 락** *(구현 완료)* — 선착순 쿠폰 Race Condition, Mutex, Semaphore, Deadlock 재현 및 락 순서 통일(Lock Ordering) 해결, 20회 부하 테스트, 3종 실전 미션
 - **Stage 3 · 메모리 & 캐시 계층** *(구현 완료)* — LRU · FIFO · LFU 캐시 교체 정책(직접 키 주입 가능), TTL 만료 시 Cache Stampede vs Singleflight 방어, 3종 실전 미션
 - **Stage 4 · DB 인덱스 & 트랜잭션** *(구현 완료)* — B+Tree 단건·범위 검색(리프 연결 리스트) vs Full Scan 디스크 I/O 비교, Dirty Read vs MVCC 스냅샷 방어, 3종 실전 미션
-- **Stage 5 · 트래픽 제어 & SRE** *(예정)* — Rate Limiter, Circuit Breaker, 오토스케일링
+- **Stage 5 · 트래픽 제어 & SRE** *(구현 완료)* — Token Bucket Rate Limiter(`429`), Circuit Breaker 상태 머신(`CLOSED → OPEN → HALF-OPEN`), HPA 오토스케일링, 3종 실전 미션
 
 ## 로컬 실행
 

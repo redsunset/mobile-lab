@@ -48,7 +48,7 @@ export const STAGES: StageDefinition[] = [
     title: 'Stage 5 · 트래픽 제어 & SRE',
     domain: '인프라 · 분산시스템',
     summary:
-      'Rate Limiter, Circuit Breaker, 오토스케일링으로 트래픽 폭주와 연쇄 장애를 방어합니다.',
-    status: 'coming-soon',
+      'Token Bucket Rate Limiter(429), Circuit Breaker 상태 머신, HPA 오토스케일링으로 트래픽 폭주와 연쇄 장애를 방어합니다.',
+    status: 'available',
   },
 ];
