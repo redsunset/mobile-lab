@@ -51,4 +51,24 @@ describe('databaseEngine (Stage 4)', () => {
     expect(dirty.dirtyReadOccurred).toBe(true);
     expect(mvcc.dirtyReadOccurred).toBe(false);
   });
+
+  it('dynamic B+Tree INSERT splits overflowing leaf and promotes separator key to root', () => {
+    const res = runDatabaseSimulation(
+      {
+        ...DEFAULT_DATABASE_CONFIG,
+        mode: 'btree-insert',
+        insertedKeys: [25, 35],
+      },
+      6
+    );
+
+    const root = res.treeNodes.find((n) => n.level === 'root');
+    const leaves = res.treeNodes.filter((n) => n.level === 'leaf');
+
+    expect(res.splitCount).toBe(1);
+    expect(leaves.length).toBe(4);
+    expect(root?.keys).toEqual([25, 40, 70]);
+    expect(leaves[0].keys).toEqual([10, 20]);
+    expect(leaves[1].keys).toEqual([25, 35]);
+  });
 });

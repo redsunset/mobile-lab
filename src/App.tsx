@@ -4,6 +4,7 @@ import { ConcurrencyLab } from './components/ConcurrencyLab';
 import { DatabaseLab } from './components/DatabaseLab';
 import { Header } from './components/Header';
 import { InfraLab } from './components/InfraLab';
+import { InterviewCheatsheetModal } from './components/InterviewCheatsheetModal';
 import { NetworkLab } from './components/NetworkLab';
 import { STAGES } from './data/stages';
 import { useMissionProgress } from './hooks/useMissionProgress';
@@ -28,6 +29,7 @@ export function App() {
   const [activeStageId, setActiveStageId] = useState<StageId>(() =>
     readStageFromUrl()
   );
+  const [cheatsheetOpen, setCheatsheetOpen] = useState(false);
 
   const {
     completedIds,
@@ -72,6 +74,7 @@ export function App() {
         isStageComplete={isStageComplete}
         onSelectStage={handleSelectStage}
         onResetProgress={resetProgress}
+        onOpenCheatsheet={() => setCheatsheetOpen(true)}
       />
 
       <main className="main-content">
@@ -111,6 +114,14 @@ export function App() {
           />
         )}
       </main>
+
+      {cheatsheetOpen && (
+        <InterviewCheatsheetModal
+          totalCompleted={totalCompleted}
+          totalMissions={totalMissions}
+          onClose={() => setCheatsheetOpen(false)}
+        />
+      )}
     </div>
   );
 }

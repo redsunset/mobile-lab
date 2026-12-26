@@ -10,6 +10,7 @@ export const DEFAULT_DATABASE_CONFIG: DatabaseSimConfig = {
   targetKey: 90,
   rangeStart: 40,
   rangeEnd: 90,
+  insertedKeys: [25, 35],
 };
 
 /**
@@ -99,6 +100,7 @@ export function runDatabaseSimulation(
       totalDiskIo,
       projected1MTableIo: 3,
       dirtyReadOccurred: false,
+      splitCount: 0,
       summary: `B+Tree Index Scan 성공! 단 ${totalDiskIo}회 페이지 I/O로 조회 완료 (100만 건 기준 약 3회 I/O).`,
     };
   }
@@ -139,6 +141,7 @@ export function runDatabaseSimulation(
       totalDiskIo,
       projected1MTableIo: 10000,
       dirtyReadOccurred: false,
+      splitCount: 0,
       summary: `Full Table Scan 완료: 모든 디스크 페이지(${totalDiskIo}회 I/O)를 스캔했습니다 (100만 건 기준 약 10,000회 I/O).`,
     };
   }
@@ -198,7 +201,116 @@ export function runDatabaseSimulation(
       totalDiskIo,
       projected1MTableIo: 5,
       dirtyReadOccurred: false,
+      splitCount: 0,
       summary: `B+Tree 범위 검색 성공! 리프 연결 리스트를 따라 ${matched.length}건([${matched.join(', ')}])을 ${totalDiskIo}회 I/O로 조회했습니다.`,
+    };
+  }
+
+  // Mode 3.5: Dynamic B+Tree INSERT & Leaf Node Split (Max 3 keys per leaf)
+  if (config.mode === 'btree-insert') {
+    const MAX_LEAF_KEYS = 3;
+    const dynamicLeaves: Array<{ id: string; keys: number[] }> = [
+      { id: 'leaf-0', keys: [10, 20] },
+      { id: 'leaf-1', keys: [40, 50] },
+      { id: 'leaf-2', keys: [70, 80] },
+    ];
+    let rootKeys = [40, 70];
+    let splitCount = 0;
+    const insertedActual: number[] = [];
+
+    const findTargetLeafIdx = (k: number) => {
+      for (let i = 0; i < rootKeys.length; i += 1) {
+        if (k < rootKeys[i]) return i;
+      }
+      return dynamicLeaves.length - 1;
+    };
+
+    for (const rawKey of config.insertedKeys) {
+      const sql = `INSERT INTO coupons (coupon_id) VALUES (${rawKey});`;
+      const leafIdx = findTargetLeafIdx(rawKey);
+      const leaf = dynamicLeaves[leafIdx];
+
+      if (leaf.keys.includes(rawKey)) {
+        push({
+          phase: 'ERROR',
+          activeNodeId: leaf.id,
+          ioCost: 1,
+          label: `INSERT ${rawKey} 중복 키(Duplicate PK) 거절`,
+          explanation: `Leaf #${leafIdx + 1}에 이미 ${rawKey}가 존재해 기본 키(Primary Key) 중복 제약에 걸렸습니다.`,
+          csTip: 'B+Tree 유니크 인덱스는 삽입 시 리프 페이지에서 중복 여부를 O(log N)으로 즉시 검사합니다.',
+          sqlPreview: sql,
+        });
+        continue;
+      }
+
+      leaf.keys.push(rawKey);
+      leaf.keys.sort((a, b) => a - b);
+      insertedActual.push(rawKey);
+
+      if (leaf.keys.length <= MAX_LEAF_KEYS) {
+        push({
+          phase: 'OK',
+          activeNodeId: leaf.id,
+          ioCost: 2,
+          label: `INSERT ${rawKey} → Leaf #${leafIdx + 1} 정렬 삽입 ([${leaf.keys.join(', ')}])`,
+          explanation: `Leaf #${leafIdx + 1}에 여유 공간이 있어 키 ${rawKey}를 정렬 순서대로 삽입했습니다 (${leaf.keys.length}/${MAX_LEAF_KEYS}칸).`,
+          csTip: '페이지에 여유 공간이 있는 동안은 분할 없이 빠르게 삽입되지만, 가득 차면 페이지 분할(Page Split) 비용이 발생합니다.',
+          sqlPreview: sql,
+        });
+      } else {
+        // Real B+Tree Leaf Split!
+        splitCount += 1;
+        const mid = Math.floor(leaf.keys.length / 2); // 2
+        const leftKeys = leaf.keys.slice(0, mid);
+        const rightKeys = leaf.keys.slice(mid);
+        const promotedKey = rightKeys[0];
+
+        leaf.keys = leftKeys;
+        const newLeafId = `leaf-split-${splitCount}`;
+        dynamicLeaves.splice(leafIdx + 1, 0, {
+          id: newLeafId,
+          keys: rightKeys,
+        });
+        rootKeys = [...rootKeys, promotedKey].sort((a, b) => a - b);
+
+        push({
+          phase: 'INDEX',
+          activeNodeId: newLeafId,
+          ioCost: 4,
+          label: `INSERT ${rawKey} → 페이지 가득 참! Leaf 분할 & 키 ${promotedKey} Root 승격`,
+          explanation: `Leaf #${leafIdx + 1}이 최대 용량(${MAX_LEAF_KEYS}칸)을 넘어 [${leftKeys.join(', ')}]와 [${rightKeys.join(', ')}] 두 페이지로 분할되었고, 오른쪽 첫 키 ${promotedKey}가 Root로 복사 승격(Copy-Up)되었습니다.`,
+          csTip: 'UUID처럼 랜덤한 PK를 쓰면 중간 리프 페이지가 자주 분할(Page Split)되어 디스크 단편화가 심해집니다. Auto-Increment나 UUIDv7(시간순 정렬)을 선호하는 이유입니다!',
+          sqlPreview: sql,
+        });
+      }
+    }
+
+    const dynamicTreeNodes: BTreeNodeView[] = [
+      { id: 'root', level: 'root', keys: rootKeys },
+      ...dynamicLeaves.map((l, idx) => ({
+        id: l.id,
+        level: 'leaf' as const,
+        keys: l.keys,
+        nextLeafId:
+          idx < dynamicLeaves.length - 1 ? dynamicLeaves[idx + 1].id : undefined,
+      })),
+    ];
+
+    return {
+      runId,
+      config,
+      treeNodes: dynamicTreeNodes,
+      events,
+      visitedNodeIds,
+      matchedKeys: insertedActual,
+      totalDiskIo,
+      projected1MTableIo: 3 + splitCount,
+      dirtyReadOccurred: false,
+      splitCount,
+      summary:
+        splitCount > 0
+          ? `동적 INSERT ${insertedActual.length}건 완료! 리프 페이지 분할(Node Split) ${splitCount}회 발생 → 현재 리프 ${dynamicLeaves.length}개.`
+          : `동적 INSERT ${insertedActual.length}건 완료 (분할 없이 기존 페이지에 수용됨).`,
     };
   }
 
@@ -252,6 +364,7 @@ export function runDatabaseSimulation(
       totalDiskIo,
       projected1MTableIo: 3,
       dirtyReadOccurred: true,
+      splitCount: 0,
       summary:
         'Dirty Read 발생! TX-B가 커밋되지 않은 TX-A의 변경(stock=0)을 읽고 품절로 오판한 뒤 TX-A가 ROLLBACK되었습니다.',
     };
@@ -306,6 +419,7 @@ export function runDatabaseSimulation(
     totalDiskIo,
     projected1MTableIo: 3,
     dirtyReadOccurred: false,
+    splitCount: 0,
     summary:
       'MVCC(READ COMMITTED) 방어 성공! TX-B가 Undo Log 스냅샷(stock=1)을 읽어 Dirty Read를 완벽히 차단했습니다.',
   };

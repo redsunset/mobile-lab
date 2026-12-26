@@ -2,6 +2,7 @@ export type DatabaseScenarioMode =
   | 'btree-point'
   | 'full-scan'
   | 'btree-range'
+  | 'btree-insert'
   | 'tx-dirty-read'
   | 'tx-mvcc-safe';
 
@@ -13,6 +14,8 @@ export interface DatabaseSimConfig {
   rangeStart: number;
   /** Range end key for BETWEEN lookup */
   rangeEnd: number;
+  /** Dynamically inserted keys for btree-insert mode */
+  insertedKeys: number[];
 }
 
 export interface BTreeNodeView {
@@ -46,6 +49,7 @@ export interface DatabaseSimResult {
   /** Projected disk page reads on a 1,000,000-row production table */
   projected1MTableIo: number;
   dirtyReadOccurred: boolean;
+  splitCount: number;
   summary: string;
 }
 

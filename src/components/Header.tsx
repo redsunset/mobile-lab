@@ -9,6 +9,7 @@ interface HeaderProps {
   isStageComplete: (stageId: StageId) => boolean;
   onSelectStage: (id: StageId) => void;
   onResetProgress: () => void;
+  onOpenCheatsheet: () => void;
 }
 
 export function Header({
@@ -19,6 +20,7 @@ export function Header({
   isStageComplete,
   onSelectStage,
   onResetProgress,
+  onOpenCheatsheet,
 }: HeaderProps) {
   const [copied, setCopied] = useState(false);
 
@@ -52,6 +54,14 @@ export function Header({
             >
               미션 {totalCompleted} / {totalMissions}
             </span>
+            <button
+              id="btn-open-cheatsheet"
+              type="button"
+              className="header-action-btn"
+              onClick={onOpenCheatsheet}
+            >
+              면접 치트시트
+            </button>
             {totalCompleted > 0 && (
               <button
                 id="btn-reset-progress"

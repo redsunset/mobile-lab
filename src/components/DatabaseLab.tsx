@@ -13,6 +13,7 @@ import { MissionPanel } from './MissionPanel';
 import { PlaybackBar } from './PlaybackBar';
 
 const SAMPLE_KEYS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
+const QUICK_INSERT_KEYS = [15, 25, 35, 55, 65, 85, 95];
 
 const SCENARIO_MODES: Array<{
   id: DatabaseScenarioMode;
@@ -22,11 +23,18 @@ const SCENARIO_MODES: Array<{
   { id: 'btree-point', title: 'B+Tree 단건 조회', subtitle: '인덱스로 O(log N) 탐색' },
   { id: 'full-scan', title: 'Full Table Scan', subtitle: '인덱스 없이 전체 페이지 스캔' },
   { id: 'btree-range', title: 'B+Tree 범위 검색', subtitle: '리프 연결 리스트(→) 순차 스캔' },
+  { id: 'btree-insert', title: 'B+Tree 동적 INSERT', subtitle: '키 삽입 & 리프 페이지 분할' },
   { id: 'tx-dirty-read', title: 'Dirty Read 버그', subtitle: 'READ UNCOMMITTED 미커밋 읽기' },
   { id: 'tx-mvcc-safe', title: 'MVCC 스냅샷 방어', subtitle: 'READ COMMITTED Undo Log 보호' },
 ];
 
-const LEAF_X = [85, 242, 398, 555];
+function computeLeafPositions(count: number, viewWidth: number): number[] {
+  if (count <= 1) return [viewWidth / 2];
+  const margin = 76;
+  const usable = viewWidth - margin * 2;
+  const step = usable / (count - 1);
+  return Array.from({ length: count }, (_, i) => Math.round(margin + i * step));
+}
 
 interface DatabaseLabProps {
   completedIds: Set<string>;
@@ -173,184 +181,249 @@ export function DatabaseLab({
           </div>
 
           {/* B+Tree SVG Diagram */}
-          <div className="canvas-wrapper" role="img" aria-label="B+Tree 인덱스 구조">
-            <svg
-              className="topology-svg"
-              viewBox="0 0 640 220"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              {/* Root -> Leaf edges */}
-              {leafNodes.map((leaf, idx) => {
-                const isRootVisited = visitedSoFar.has('root');
-                const isLeafVisited = visitedSoFar.has(leaf.id);
-                const activeEdge =
-                  isRootVisited &&
-                  isLeafVisited &&
-                  (result.config.mode === 'btree-point' ||
-                    (result.config.mode === 'btree-range' &&
-                      leaf.id === result.visitedNodeIds[1]));
+          {(() => {
+            const viewWidth = Math.max(640, leafNodes.length * 150);
+            const centerX = viewWidth / 2;
+            const leafPositions = computeLeafPositions(
+              leafNodes.length,
+              viewWidth
+            );
+            const halfW = 58;
 
-                return (
-                  <line
-                    key={`edge-${leaf.id}`}
-                    x1={320}
-                    y1={64}
-                    x2={LEAF_X[idx]}
-                    y2={132}
-                    stroke={
-                      activeEdge
-                        ? 'hsl(217, 76%, 46%)'
-                        : 'hsl(220, 14%, 84%)'
-                    }
-                    strokeWidth={activeEdge ? 2.8 : 1.5}
-                  />
-                );
-              })}
+            return (
+              <div
+                className="canvas-wrapper"
+                role="img"
+                aria-label="B+Tree 인덱스 구조"
+              >
+                <svg
+                  className="topology-svg"
+                  viewBox={`0 0 ${viewWidth} 220`}
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  {/* Root -> Leaf edges */}
+                  {leafNodes.map((leaf, idx) => {
+                    const isRootVisited = visitedSoFar.has('root');
+                    const isLeafVisited = visitedSoFar.has(leaf.id);
+                    const activeEdge =
+                      (isRootVisited &&
+                        isLeafVisited &&
+                        (result.config.mode === 'btree-point' ||
+                          (result.config.mode === 'btree-range' &&
+                            leaf.id === result.visitedNodeIds[1]))) ||
+                      (result.config.mode === 'btree-insert' &&
+                        activeEvent?.activeNodeId === leaf.id);
 
-              {/* Leaf -> Leaf Sibling Linked List Arrows */}
-              {leafNodes.slice(0, -1).map((leaf, idx) => {
-                const nextLeaf = leafNodes[idx + 1];
-                const isSiblingActive =
-                  result.config.mode === 'btree-range' &&
-                  visitedSoFar.has(leaf.id) &&
-                  visitedSoFar.has(nextLeaf.id);
+                    return (
+                      <line
+                        key={`edge-${leaf.id}`}
+                        x1={centerX}
+                        y1={64}
+                        x2={leafPositions[idx]}
+                        y2={132}
+                        stroke={
+                          activeEdge
+                            ? 'hsl(217, 76%, 46%)'
+                            : 'hsl(220, 14%, 84%)'
+                        }
+                        strokeWidth={activeEdge ? 2.8 : 1.5}
+                      />
+                    );
+                  })}
 
-                return (
-                  <g key={`sib-${leaf.id}`}>
-                    <line
-                      x1={LEAF_X[idx] + 64}
-                      y1={164}
-                      x2={LEAF_X[idx + 1] - 66}
-                      y2={164}
-                      stroke={
-                        isSiblingActive
-                          ? 'hsl(154, 64%, 34%)'
-                          : 'hsl(220, 14%, 78%)'
+                  {/* Leaf -> Leaf Sibling Linked List Arrows */}
+                  {leafNodes.slice(0, -1).map((leaf, idx) => {
+                    const nextLeaf = leafNodes[idx + 1];
+                    const isSiblingActive =
+                      result.config.mode === 'btree-range' &&
+                      visitedSoFar.has(leaf.id) &&
+                      visitedSoFar.has(nextLeaf.id);
+                    const x1 = leafPositions[idx] + halfW;
+                    const x2 = leafPositions[idx + 1] - halfW - 2;
+
+                    return (
+                      <g key={`sib-${leaf.id}`}>
+                        <line
+                          x1={x1}
+                          y1={164}
+                          x2={x2}
+                          y2={164}
+                          stroke={
+                            isSiblingActive
+                              ? 'hsl(154, 64%, 34%)'
+                              : 'hsl(220, 14%, 78%)'
+                          }
+                          strokeWidth={isSiblingActive ? 2.6 : 1.5}
+                          strokeDasharray={isSiblingActive ? undefined : '3 3'}
+                        />
+                        <polygon
+                          points={`${x2},164 ${x2 - 7},159 ${x2 - 7},169`}
+                          fill={
+                            isSiblingActive
+                              ? 'hsl(154, 64%, 34%)'
+                              : 'hsl(220, 14%, 78%)'
+                          }
+                        />
+                      </g>
+                    );
+                  })}
+
+                  {/* Root Node */}
+                  {rootNode && (
+                    <g transform={`translate(${centerX}, 38)`}>
+                      <rect
+                        x={-125}
+                        y={-24}
+                        width={250}
+                        height={48}
+                        rx={9}
+                        fill={
+                          activeEvent?.activeNodeId === 'root' ||
+                          (result.config.mode === 'btree-insert' &&
+                            result.splitCount > 0)
+                            ? 'hsl(217, 80%, 95%)'
+                            : '#ffffff'
+                        }
+                        stroke={
+                          visitedSoFar.has('root') || result.splitCount > 0
+                            ? 'hsl(217, 76%, 46%)'
+                            : 'hsl(220, 14%, 78%)'
+                        }
+                        strokeWidth={
+                          visitedSoFar.has('root') || result.splitCount > 0
+                            ? 2.2
+                            : 1.25
+                        }
+                      />
+                      <text
+                        x={0}
+                        y={-6}
+                        textAnchor="middle"
+                        fontSize="10.5"
+                        fontWeight="600"
+                        fill="hsl(220, 13%, 44%)"
+                      >
+                        ROOT INDEX PAGE
+                      </text>
+                      <text
+                        x={0}
+                        y={13}
+                        textAnchor="middle"
+                        fontSize="12"
+                        fontWeight="700"
+                        fontFamily="JetBrains Mono, monospace"
+                        fill="hsl(222, 28%, 14%)"
+                      >
+                        {rootNode.keys.join('  |  ')}
+                      </text>
+                    </g>
+                  )}
+
+                  {/* Leaf Nodes (Disk Data Pages) */}
+                  {leafNodes.map((leaf, idx) => {
+                    const isCurrent = activeEvent?.activeNodeId === leaf.id;
+                    const isVisited = visitedSoFar.has(leaf.id);
+                    const isError =
+                      isCurrent && activeEvent?.phase === 'ERROR';
+
+                    const fill = isError
+                      ? 'hsl(354, 80%, 95%)'
+                      : isCurrent
+                        ? 'hsl(154, 54%, 93%)'
+                        : isVisited
+                          ? 'hsl(217, 80%, 97%)'
+                          : '#ffffff';
+
+                    const stroke = isError
+                      ? 'hsl(354, 72%, 48%)'
+                      : isCurrent
+                        ? 'hsl(154, 64%, 34%)'
+                        : isVisited
+                          ? 'hsl(217, 76%, 46%)'
+                          : 'hsl(220, 14%, 78%)';
+
+                    return (
+                      <g
+                        key={leaf.id}
+                        transform={`translate(${leafPositions[idx]}, 164)`}
+                      >
+                        <rect
+                          x={-halfW}
+                          y={-32}
+                          width={halfW * 2}
+                          height={64}
+                          rx={9}
+                          fill={fill}
+                          stroke={stroke}
+                          strokeWidth={isCurrent || isVisited ? 2 : 1.25}
+                        />
+                        <text
+                          x={0}
+                          y={-10}
+                          textAnchor="middle"
+                          fontSize="9.5"
+                          fontWeight="600"
+                          fill="hsl(220, 13%, 44%)"
+                        >
+                          LEAF #{idx + 1}
+                        </text>
+                        <text
+                          x={0}
+                          y={11}
+                          textAnchor="middle"
+                          fontSize="11.5"
+                          fontWeight="700"
+                          fontFamily="JetBrains Mono, monospace"
+                          fill="hsl(222, 28%, 14%)"
+                        >
+                          {leaf.keys.join(' · ')}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+
+                {config.mode === 'btree-insert' && (
+                  <div className="key-tap-row">
+                    <span className="key-tap-label">키 직접 INSERT:</span>
+                    {QUICK_INSERT_KEYS.map((k) => (
+                      <button
+                        key={k}
+                        id={`db-insert-key-${k}`}
+                        type="button"
+                        className="key-tap-btn"
+                        onClick={() => {
+                          if (config.insertedKeys.includes(k)) return;
+                          runWithConfig({
+                            ...config,
+                            mode: 'btree-insert',
+                            insertedKeys: [...config.insertedKeys, k],
+                          });
+                        }}
+                        disabled={config.insertedKeys.includes(k)}
+                      >
+                        +{k}
+                      </button>
+                    ))}
+                    <button
+                      id="db-insert-reset"
+                      type="button"
+                      className="key-tap-btn"
+                      onClick={() =>
+                        runWithConfig({
+                          ...config,
+                          mode: 'btree-insert',
+                          insertedKeys: [25],
+                        })
                       }
-                      strokeWidth={isSiblingActive ? 2.6 : 1.5}
-                      strokeDasharray={isSiblingActive ? undefined : '3 3'}
-                    />
-                    <polygon
-                      points={`${LEAF_X[idx + 1] - 66},164 ${LEAF_X[idx + 1] - 73},159 ${LEAF_X[idx + 1] - 73},169`}
-                      fill={
-                        isSiblingActive
-                          ? 'hsl(154, 64%, 34%)'
-                          : 'hsl(220, 14%, 78%)'
-                      }
-                    />
-                  </g>
-                );
-              })}
-
-              {/* Root Node */}
-              {rootNode && (
-                <g transform="translate(320, 38)">
-                  <rect
-                    x={-110}
-                    y={-24}
-                    width={220}
-                    height={48}
-                    rx={9}
-                    fill={
-                      activeEvent?.activeNodeId === 'root'
-                        ? 'hsl(217, 80%, 95%)'
-                        : '#ffffff'
-                    }
-                    stroke={
-                      visitedSoFar.has('root')
-                        ? 'hsl(217, 76%, 46%)'
-                        : 'hsl(220, 14%, 78%)'
-                    }
-                    strokeWidth={visitedSoFar.has('root') ? 2.2 : 1.25}
-                  />
-                  <text
-                    x={0}
-                    y={-6}
-                    textAnchor="middle"
-                    fontSize="10.5"
-                    fontWeight="600"
-                    fill="hsl(220, 13%, 44%)"
-                  >
-                    ROOT INDEX PAGE
-                  </text>
-                  <text
-                    x={0}
-                    y={13}
-                    textAnchor="middle"
-                    fontSize="12.5"
-                    fontWeight="700"
-                    fontFamily="JetBrains Mono, monospace"
-                    fill="hsl(222, 28%, 14%)"
-                  >
-                    {rootNode.keys.join('  |  ')}
-                  </text>
-                </g>
-              )}
-
-              {/* Leaf Nodes (Disk Data Pages) */}
-              {leafNodes.map((leaf, idx) => {
-                const isCurrent = activeEvent?.activeNodeId === leaf.id;
-                const isVisited = visitedSoFar.has(leaf.id);
-                const isError =
-                  isCurrent && activeEvent?.phase === 'ERROR';
-
-                const fill = isError
-                  ? 'hsl(354, 80%, 95%)'
-                  : isCurrent
-                    ? 'hsl(154, 54%, 93%)'
-                    : isVisited
-                      ? 'hsl(217, 80%, 97%)'
-                      : '#ffffff';
-
-                const stroke = isError
-                  ? 'hsl(354, 72%, 48%)'
-                  : isCurrent
-                    ? 'hsl(154, 64%, 34%)'
-                    : isVisited
-                      ? 'hsl(217, 76%, 46%)'
-                      : 'hsl(220, 14%, 78%)';
-
-                return (
-                  <g
-                    key={leaf.id}
-                    transform={`translate(${LEAF_X[idx]}, 164)`}
-                  >
-                    <rect
-                      x={-64}
-                      y={-32}
-                      width={128}
-                      height={64}
-                      rx={9}
-                      fill={fill}
-                      stroke={stroke}
-                      strokeWidth={isCurrent || isVisited ? 2 : 1.25}
-                    />
-                    <text
-                      x={0}
-                      y={-10}
-                      textAnchor="middle"
-                      fontSize="10"
-                      fontWeight="600"
-                      fill="hsl(220, 13%, 44%)"
                     >
-                      LEAF / PAGE #{idx + 1}
-                    </text>
-                    <text
-                      x={0}
-                      y={11}
-                      textAnchor="middle"
-                      fontSize="12"
-                      fontWeight="700"
-                      fontFamily="JetBrains Mono, monospace"
-                      fill="hsl(222, 28%, 14%)"
-                    >
-                      {leaf.keys.join(' · ')}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-          </div>
+                      초기화
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           <PlaybackBar
             idPrefix="db"
