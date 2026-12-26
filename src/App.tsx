@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CacheLab } from './components/CacheLab';
 import { ChallengeBar } from './components/ChallengeBar';
 import { ConcurrencyLab } from './components/ConcurrencyLab';
 import { ControlPanel } from './components/ControlPanel';
@@ -341,6 +342,8 @@ export function App() {
           </div>
         ) : activeStage.id === 'stage-2-concurrency' ? (
           <ConcurrencyLab />
+        ) : activeStage.id === 'stage-3-cache' ? (
+          <CacheLab />
         ) : (
           <section className="panel roadmap-panel">
             <div className="roadmap-meta">{activeStage.domain} · 준비 중</div>

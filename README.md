@@ -10,8 +10,8 @@
 ## 로드맵
 
 - **Stage 1 · 네트워크 입구** *(구현 완료)* — DNS 캐시(HIT/MISS), TCP 3-Way Handshake 및 패킷 손실·재전송(RTO), TLS 1.3, 로드밸런서(Round-Robin vs Health Check 페일오버), 지연 시간 Waterfall 분석, 3종 실전 미션
-- **Stage 2 · 서버 동시성 & 락** *(구현 완료)* — 선착순 쿠폰 Race Condition, Mutex, Semaphore, Deadlock 재현 및 락 순서 통일(Lock Ordering) 해결, 3종 실전 미션
-- **Stage 3 · 메모리 & 캐시 계층** *(예정)* — LRU 캐시, TTL 만료, Cache Stampede, 가상 메모리 페이지 폴트
+- **Stage 2 · 서버 동시성 & 락** *(구현 완료)* — 선착순 쿠폰 Race Condition, Mutex, Semaphore, Deadlock 재현 및 락 순서 통일(Lock Ordering) 해결, 20회 부하 테스트, 3종 실전 미션
+- **Stage 3 · 메모리 & 캐시 계층** *(구현 완료)* — LRU · FIFO · LFU 캐시 교체 정책(직접 키 주입 가능), TTL 만료 시 Cache Stampede vs Singleflight 방어, 3종 실전 미션
 - **Stage 4 · DB 인덱스 & 트랜잭션** *(예정)* — B+Tree 인덱스 vs Full Scan 디스크 I/O, 격리 수준
 - **Stage 5 · 트래픽 제어 & SRE** *(예정)* — Rate Limiter, Circuit Breaker, 오토스케일링
 

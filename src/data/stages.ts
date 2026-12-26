@@ -28,8 +28,8 @@ export const STAGES: StageDefinition[] = [
     title: 'Stage 3 · 메모리 & 캐시 계층',
     domain: '컴퓨터구조 · 성능',
     summary:
-      'LRU 캐시 교체, TTL 만료, Cache Stampede와 가상 메모리 페이지 폴트를 시각적으로 실험합니다.',
-    status: 'coming-soon',
+      'LRU · FIFO · LFU 캐시 교체 정책과 TTL 만료 시 발생하는 Cache Stampede 및 Singleflight 방어를 실험합니다.',
+    status: 'available',
   },
   {
     id: 'stage-4-database',
