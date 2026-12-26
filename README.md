@@ -3,6 +3,7 @@
 **요청 하나의 여정으로 배우는 CS · 인프라 인터랙티브 랩**
 
 - **Live Demo (GitHub Pages):** https://redsunset.github.io/mobile-lab/
+- **프로젝트 방향성 & 상세 로드맵:** [ROADMAP.md](./ROADMAP.md)
 
 사용자의 클릭 한 번(`POST /api/coupons/claim`)이 브라우저를 떠나 네트워크, 서버 동시성, 캐시, 데이터베이스, 인프라 방어 계층을 통과하는 전체 과정을 직접 조작하며 이해하는 시리즈형 인터랙티브 시뮬레이터입니다.
 
