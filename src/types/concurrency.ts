@@ -65,3 +65,14 @@ export interface ConcurrencyChallenge {
   hint: string;
   check: (result: ConcurrencySimResult, config: ConcurrencySimConfig) => boolean;
 }
+
+export interface ConcurrencyStressSummary {
+  trials: number;
+  safeRuns: number;
+  oversoldRuns: number;
+  deadlockedRuns: number;
+  totalOversold: number;
+  bugRatePct: number;
+  verdict: string;
+}
+

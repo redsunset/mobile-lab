@@ -88,6 +88,18 @@ export function ControlPanel({
             value={config.packetLossPct}
             onChange={(e) => update('packetLossPct', Number(e.target.value))}
           />
+          <button
+            id="toggle-force-drop-syn"
+            type="button"
+            className={`toggle-btn ${config.forceDropSyn ? 'is-down' : ''}`}
+            onClick={() => update('forceDropSyn', !config.forceDropSyn)}
+            aria-pressed={config.forceDropSyn}
+          >
+            <span className="toggle-title">첫 TCP SYN 강제 드롭 (결정론적 재전송)</span>
+            <span className="toggle-state">
+              {config.forceDropSyn ? 'ON · 첫 SYN 100% 유실' : 'OFF · 확률 손실만 적용'}
+            </span>
+          </button>
         </div>
 
         {/* Protocol Toggles */}

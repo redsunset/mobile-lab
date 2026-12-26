@@ -12,8 +12,8 @@ export const NETWORK_CHALLENGES: NetworkChallenge[] = [
   {
     id: 'observe-tcp-retransmit',
     title: '미션 2 · 패킷 손실과 TCP 재전송 체험',
-    goal: '패킷 손실률을 높여 최소 1회 이상의 패킷 유실 및 TCP 재전송이 발생한 뒤에도 200 OK를 받아보세요.',
-    hint: '패킷 손실률을 25~40% 정도로 올리고 요청을 몇 번 보내 재전송으로 살아남는 과정을 관찰하세요.',
+    goal: '최소 1회 이상의 패킷 유실 및 TCP 재전송이 발생한 뒤에도 200 OK를 받아보세요.',
+    hint: '상단 "SYN 드롭" 프리셋을 누르거나 "첫 TCP SYN 강제 드롭"을 켠 뒤 요청을 보내보세요.',
     check: (result) =>
       result.succeeded && result.retransmitCount >= 1 && result.droppedCount >= 1,
   },

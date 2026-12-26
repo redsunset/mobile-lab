@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_CONCURRENCY_CONFIG,
   runConcurrencySimulation,
+  runConcurrencyStressTest,
 } from '../concurrencyEngine';
 
 describe('concurrencyEngine (Stage 2)', () => {
@@ -87,5 +88,34 @@ describe('concurrencyEngine (Stage 2)', () => {
     expect(result.issuedCount).toBe(2);
     expect(result.oversoldCount).toBe(0);
     expect(result.rejectedCount).toBe(2);
+  });
+
+  it('stress test detects non-zero oversold bug rate under lockMode=none and 0% under mutex', () => {
+    const noneStress = runConcurrencyStressTest(
+      {
+        ...DEFAULT_CONCURRENCY_CONFIG,
+        initialStock: 2,
+        threadCount: 4,
+        lockMode: 'none',
+      },
+      20,
+      42
+    );
+    expect(noneStress.trials).toBe(20);
+    expect(noneStress.oversoldRuns).toBeGreaterThan(0);
+    expect(noneStress.bugRatePct).toBeGreaterThan(0);
+
+    const mutexStress = runConcurrencyStressTest(
+      {
+        ...DEFAULT_CONCURRENCY_CONFIG,
+        initialStock: 2,
+        threadCount: 4,
+        lockMode: 'mutex',
+      },
+      20,
+      42
+    );
+    expect(mutexStress.safeRuns).toBe(20);
+    expect(mutexStress.bugRatePct).toBe(0);
   });
 });

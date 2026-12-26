@@ -77,4 +77,21 @@ describe('networkEngine (Stage 1)', () => {
     expect(result.succeeded).toBe(false);
     expect(result.httpStatus).toBe(503);
   });
+
+  it('deterministically drops first TCP SYN and succeeds via retransmission when forceDropSyn is enabled', () => {
+    const result = runNetworkSimulation(
+      {
+        ...DEFAULT_NETWORK_CONFIG,
+        packetLossPct: 0,
+        forceDropSyn: true,
+        seed: 10,
+      },
+      1
+    );
+
+    expect(result.succeeded).toBe(true);
+    expect(result.httpStatus).toBe(200);
+    expect(result.droppedCount).toBe(1);
+    expect(result.retransmitCount).toBe(1);
+  });
 });

@@ -57,16 +57,27 @@ export function App() {
     []
   );
 
+  const runWithConfig = useCallback(
+    (nextConfig: NetworkSimConfig) => {
+      setConfig(nextConfig);
+      requestCounterRef.current += 1;
+      const nextResult = runNetworkSimulation(
+        nextConfig,
+        requestCounterRef.current
+      );
+      setSimResult(nextResult);
+      setCurrentStepIndex(0);
+      setSelectedIndex(0);
+      setProgressRatio(0);
+      setIsPlaying(true);
+      evaluateChallenges(nextResult, nextConfig);
+    },
+    [evaluateChallenges]
+  );
+
   const handleSendRequest = useCallback(() => {
-    requestCounterRef.current += 1;
-    const nextResult = runNetworkSimulation(config, requestCounterRef.current);
-    setSimResult(nextResult);
-    setCurrentStepIndex(0);
-    setSelectedIndex(0);
-    setProgressRatio(0);
-    setIsPlaying(true);
-    evaluateChallenges(nextResult, config);
-  }, [config, evaluateChallenges]);
+    runWithConfig(config);
+  }, [config, runWithConfig]);
 
   const handleResetDefaults = useCallback(() => {
     setConfig(DEFAULT_NETWORK_CONFIG);
@@ -169,9 +180,85 @@ export function App() {
               <section className="panel" aria-label="패킷 흐름 시뮬레이터">
                 <div className="panel-header">
                   <h2 className="panel-title">실시간 패킷 흐름</h2>
-                  <span className="panel-meta">
-                    REQ #{simResult.requestId} · {simResult.endpoint}
-                  </span>
+                  <button
+                    id="btn-quick-send-request"
+                    type="button"
+                    className="btn btn-primary btn-compact"
+                    onClick={handleSendRequest}
+                  >
+                    요청 보내기
+                  </button>
+                </div>
+
+                <div className="preset-bar" aria-label="원탭 시나리오 프리셋">
+                  <button
+                    id="preset-normal"
+                    type="button"
+                    className="preset-chip"
+                    onClick={() => runWithConfig({ ...DEFAULT_NETWORK_CONFIG })}
+                  >
+                    정상 HTTPS
+                  </button>
+                  <button
+                    id="preset-dns-cache"
+                    type="button"
+                    className="preset-chip"
+                    onClick={() =>
+                      runWithConfig({
+                        ...DEFAULT_NETWORK_CONFIG,
+                        dnsCached: true,
+                      })
+                    }
+                  >
+                    DNS 캐시 HIT
+                  </button>
+                  <button
+                    id="preset-syn-drop"
+                    type="button"
+                    className="preset-chip"
+                    onClick={() =>
+                      runWithConfig({
+                        ...DEFAULT_NETWORK_CONFIG,
+                        forceDropSyn: true,
+                      })
+                    }
+                  >
+                    SYN 강제 드롭
+                  </button>
+                  <button
+                    id="preset-server-down-502"
+                    type="button"
+                    className="preset-chip"
+                    onClick={() => {
+                      requestCounterRef.current =
+                        requestCounterRef.current % 2 === 0
+                          ? requestCounterRef.current
+                          : requestCounterRef.current + 1;
+                      runWithConfig({
+                        ...DEFAULT_NETWORK_CONFIG,
+                        serverAHealthy: false,
+                        serverBHealthy: true,
+                        lbStrategy: 'round-robin',
+                      });
+                    }}
+                  >
+                    서버 A 장애 (502)
+                  </button>
+                  <button
+                    id="preset-failover-200"
+                    type="button"
+                    className="preset-chip"
+                    onClick={() =>
+                      runWithConfig({
+                        ...DEFAULT_NETWORK_CONFIG,
+                        serverAHealthy: false,
+                        serverBHealthy: true,
+                        lbStrategy: 'health-failover',
+                      })
+                    }
+                  >
+                    페일오버 복구 (200)
+                  </button>
                 </div>
 
                 <NetworkCanvas

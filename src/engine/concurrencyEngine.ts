@@ -518,3 +518,113 @@ export function runConcurrencySimulation(
     summary: `락 순서 통일(A → B)로 Deadlock 원천 차단! 재고 ${config.initialStock}개 중 정확히 ${issuedCount}개 발급 완료.`,
   };
 }
+
+function createStressRng(seed?: number): () => number {
+  if (seed === undefined) return () => Math.random();
+  let state = seed >>> 0;
+  return () => {
+    state += 0x6d2b79f5;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Simulates randomized CPU context-switch interleaving across N trials
+ * to demonstrate why Race Conditions are non-deterministic ("Heisenbugs").
+ */
+export function runConcurrencyStressTest(
+  config: ConcurrencySimConfig,
+  trials = 20,
+  seed?: number
+): import('../types/concurrency').ConcurrencyStressSummary {
+  const rand = createStressRng(seed);
+  let safeRuns = 0;
+  let oversoldRuns = 0;
+  let deadlockedRuns = 0;
+  let totalOversold = 0;
+
+  for (let t = 0; t < trials; t += 1) {
+    if (config.lockMode === 'mutex' || config.lockMode === 'lock-ordering') {
+      safeRuns += 1;
+      continue;
+    }
+
+    if (config.lockMode === 'deadlock-bug') {
+      deadlockedRuns += 1;
+      continue;
+    }
+
+    // Randomized interleaving of READ and WRITE steps across concurrent threads
+    const maxConcurrent =
+      config.lockMode === 'semaphore'
+        ? Math.max(2, config.semaphorePermits)
+        : config.threadCount;
+
+    let stock = config.initialStock;
+    let issued = 0;
+    let remainingThreads = config.threadCount;
+
+    while (remainingThreads > 0) {
+      const batchSize = Math.min(maxConcurrent, remainingThreads);
+      remainingThreads -= batchSize;
+
+      // Each thread in the active batch has a READ and a WRITE op; interleave randomly
+      const phase: number[] = Array(batchSize).fill(0); // 0=not read, 1=read done, 2=done
+      const localRead: number[] = Array(batchSize).fill(0);
+      let opsLeft = batchSize * 2;
+
+      while (opsLeft > 0) {
+        const candidates: number[] = [];
+        for (let i = 0; i < batchSize; i += 1) {
+          if (phase[i] < 2) candidates.push(i);
+        }
+        const pick = candidates[Math.floor(rand() * candidates.length)];
+
+        if (phase[pick] === 0) {
+          localRead[pick] = stock;
+          phase[pick] = 1;
+        } else {
+          if (localRead[pick] > 0) {
+            stock = localRead[pick] - 1;
+            issued += 1;
+          }
+          phase[pick] = 2;
+        }
+        opsLeft -= 1;
+      }
+    }
+
+    const oversold = Math.max(0, issued - config.initialStock);
+    if (oversold > 0) {
+      oversoldRuns += 1;
+      totalOversold += oversold;
+    } else {
+      safeRuns += 1;
+    }
+  }
+
+  const bugRuns = oversoldRuns + deadlockedRuns;
+  const bugRatePct = Math.round((bugRuns / Math.max(1, trials)) * 100);
+
+  let verdict = '';
+  if (deadlockedRuns > 0) {
+    verdict = `${trials}회 중 ${deadlockedRuns}회 교착 상태(Deadlock) 발생 — 락 순서를 통일해야 합니다.`;
+  } else if (oversoldRuns > 0) {
+    verdict = `${trials}회 중 ${oversoldRuns}회 초과 발급 발생 (총 +${totalOversold}개)! 운 좋게 ${safeRuns}회는 통과해 로컬 테스트에서 놓치기 쉬운 전형적인 Heisenbug입니다.`;
+  } else {
+    verdict = `${trials}회 연속 부하 테스트 모두 안전 통과! 초과 발급·교착 상태 0건.`;
+  }
+
+  return {
+    trials,
+    safeRuns,
+    oversoldRuns,
+    deadlockedRuns,
+    totalOversold,
+    bugRatePct,
+    verdict,
+  };
+}
+

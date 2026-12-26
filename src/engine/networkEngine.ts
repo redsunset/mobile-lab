@@ -15,6 +15,7 @@ export const DEFAULT_NETWORK_CONFIG: NetworkSimConfig = {
   serverAHealthy: true,
   serverBHealthy: true,
   lbStrategy: 'round-robin',
+  forceDropSyn: false,
   seed: null,
 };
 
@@ -100,10 +101,12 @@ export function runNetworkSimulation(
 
   const sendWithRetry = (
     makeDraft: (attempt: number, dropped: boolean) => HopDraft,
-    maxRetries = 2
+    maxRetries = 2,
+    forceDropFirstAttempt = false
   ): boolean => {
     for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-      const dropped = shouldDrop();
+      const dropped =
+        (forceDropFirstAttempt && attempt === 0) || shouldDrop();
       const draft = makeDraft(attempt, dropped);
       pushEvent(draft);
 
@@ -240,7 +243,7 @@ export function runNetworkSimulation(
       { key: 'SEQ', value: '1000' },
       { key: 'MSS', value: '1460 bytes' },
     ],
-  }));
+  }), 2, config.forceDropSyn);
 
   if (!synOk) {
     pushEvent({

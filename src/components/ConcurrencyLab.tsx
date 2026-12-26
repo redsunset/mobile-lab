@@ -3,10 +3,12 @@ import { CONCURRENCY_CHALLENGES } from '../data/concurrencyChallenges';
 import {
   DEFAULT_CONCURRENCY_CONFIG,
   runConcurrencySimulation,
+  runConcurrencyStressTest,
 } from '../engine/concurrencyEngine';
 import type {
   ConcurrencySimConfig,
   ConcurrencySimResult,
+  ConcurrencyStressSummary,
   LockMode,
   ThreadActionType,
 } from '../types/concurrency';
@@ -42,6 +44,8 @@ export function ConcurrencyLab() {
   const [result, setResult] = useState<ConcurrencySimResult>(() =>
     runConcurrencySimulation(DEFAULT_CONCURRENCY_CONFIG, 1)
   );
+  const [stressSummary, setStressSummary] =
+    useState<ConcurrencyStressSummary | null>(null);
   const [currentIndex, setCurrentIndex] = useState<number>(
     () => result.events.length - 1
   );
@@ -67,18 +71,32 @@ export function ConcurrencyLab() {
     []
   );
 
+  const runWithConfig = useCallback(
+    (nextConfig: ConcurrencySimConfig) => {
+      setConfig(nextConfig);
+      const nextRunId = runCounter + 1;
+      setRunCounter(nextRunId);
+      const nextResult = runConcurrencySimulation(nextConfig, nextRunId);
+      setResult(nextResult);
+      setStressSummary(null);
+      setCurrentIndex(0);
+      setIsPlaying(true);
+      evaluateMissions(nextResult, nextConfig);
+    },
+    [evaluateMissions, runCounter]
+  );
+
   const handleRun = useCallback(() => {
-    const nextRunId = runCounter + 1;
-    setRunCounter(nextRunId);
-    const nextResult = runConcurrencySimulation(config, nextRunId);
-    setResult(nextResult);
-    setCurrentIndex(0);
-    setIsPlaying(true);
-    evaluateMissions(nextResult, config);
-  }, [config, evaluateMissions, runCounter]);
+    runWithConfig(config);
+  }, [config, runWithConfig]);
+
+  const handleStressTest = useCallback(() => {
+    setStressSummary(runConcurrencyStressTest(config, 20));
+  }, [config]);
 
   const handleReset = () => {
     setConfig(DEFAULT_CONCURRENCY_CONFIG);
+    setStressSummary(null);
   };
 
   useEffect(() => {
@@ -108,10 +126,64 @@ export function ConcurrencyLab() {
         <section className="panel" aria-label="스레드 동시성 시뮬레이터">
           <div className="panel-header">
             <h2 className="panel-title">공유 메모리 & 스레드 실행 타임라인</h2>
-            <span className="panel-meta">
-              RUN #{result.runId} · 초기 재고 {result.config.initialStock}개
-            </span>
+            <div className="btn-row">
+              <button
+                id="conc-quick-run"
+                type="button"
+                className="btn btn-primary btn-compact"
+                onClick={handleRun}
+              >
+                동시 실행
+              </button>
+              <button
+                id="conc-stress-btn"
+                type="button"
+                className="btn btn-compact"
+                onClick={handleStressTest}
+              >
+                20회 부하 테스트
+              </button>
+            </div>
           </div>
+
+          <div className="preset-bar" aria-label="원탭 동시성 시나리오 프리셋">
+            {LOCK_MODES.map((mode) => (
+              <button
+                key={mode.id}
+                id={`conc-preset-${mode.id}`}
+                type="button"
+                className={`preset-chip ${
+                  config.lockMode === mode.id ? 'preset-active' : ''
+                }`}
+                onClick={() =>
+                  runWithConfig({
+                    ...config,
+                    lockMode: mode.id,
+                  })
+                }
+              >
+                {mode.title}
+              </button>
+            ))}
+          </div>
+
+          {stressSummary && (
+            <div
+              className={`stress-box ${
+                stressSummary.bugRatePct > 0 ? 'stress-danger' : 'stress-safe'
+              }`}
+            >
+              <div className="stress-top">
+                <span className="stress-title">
+                  랜덤 Context Switch {stressSummary.trials}회 부하 테스트
+                </span>
+                <span className="status-code-pill">
+                  버그 발생률 {stressSummary.bugRatePct}%
+                </span>
+              </div>
+              <p className="stress-verdict">{stressSummary.verdict}</p>
+            </div>
+          )}
 
           <div className="memory-grid">
             <div className="memory-card">

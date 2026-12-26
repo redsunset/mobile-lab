@@ -24,6 +24,8 @@ export interface NetworkSimConfig {
   serverBHealthy: boolean;
   /** Load balancer health-check failover toggle */
   lbStrategy: LoadBalancerStrategy;
+  /** Deterministically drop the first TCP SYN packet to observe RTO retransmission */
+  forceDropSyn: boolean;
   /** Deterministic seed for reproducible runs, or null for random */
   seed: number | null;
 }

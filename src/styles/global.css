@@ -884,3 +884,77 @@ select {
   gap: 7px;
 }
 
+/* One-Tap Scenario Presets & Stress Test Card */
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.preset-chip {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.preset-chip:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.preset-chip.preset-active {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.stress-box {
+  margin-bottom: 12px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.stress-box.stress-danger {
+  background: var(--status-error-soft);
+  border-color: hsl(354, 62%, 78%);
+  color: var(--status-error);
+}
+
+.stress-box.stress-safe {
+  background: var(--status-success-soft);
+  border-color: hsl(154, 48%, 74%);
+  color: var(--status-success);
+}
+
+.stress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.stress-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.stress-verdict {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-primary);
+}
+
+
