@@ -1,8 +1,8 @@
-# Click to Disk — 프로젝트 방향성 & 로드맵
+# Mobile Lab — 프로젝트 방향성 & 로드맵
 
-> **하나의 요청(`POST /api/coupons/claim`)이 브라우저를 떠나 디스크에 기록되기까지의 여정을 직접 조작하며 배우는 CS · 인프라 인터랙티브 랩**
+> **개발 · CS 핵심 원리를 직접 조작하고 장애를 재현하며 배우는 인터랙티브 시각화 허브**
 
-- **Live Demo:** https://redsunset.github.io/mobile-lab/
+- **Live Hub:** https://redsunset.github.io/mobile-lab/
 - **Repository:** https://github.com/redsunset/mobile-lab
 
 ---
@@ -14,7 +14,7 @@ AI 채팅은 CS 개념을 글로 잘 설명해 주지만, 사람은 **직접 값
 
 이 프로젝트는 **"그냥 AI한테 물어보면 안 되나?"**라는 질문에 아래 3가지로 답하는 것을 목표로 합니다.
 1. **직접 만지는 시각화**: 정적인 글이 아니라 슬라이더·토글·장애 주입으로 시스템 반응을 즉시 체감
-2. **하나의 연결된 세계관**: 따로 노는 미니 앱이 아니라, *선착순 쿠폰 요청 하나*가 네트워크 → 서버 동시성 → 캐시 → DB → 인프라 방어 계층을 통과하는 연속 스토리
+2. **시리즈형 통합 아카이브**: 허브 메인(`HubHome`) 아래에 주제별 인터랙티브 랩을 체계적으로 축적
 3. **모바일에서도 쾌적한 학습**: 이동 중이나 틈날 때 스마트폰으로도 조작·실험·복습이 가능한 반응형 설계
 
 ---
@@ -22,18 +22,28 @@ AI 채팅은 CS 개념을 글로 잘 설명해 주지만, 사람은 **직접 값
 ## 2. 단순 토이 프로젝트를 넘어서는 4가지 품질 기준
 
 - [x] **진짜 원리 구현**: 재전송 RTO, Race Condition/Deadlock, LRU/LFU/Singleflight, 동적 B+Tree 리프 분할, Token Bucket/Circuit Breaker를 결정론적 TypeScript 엔진으로 구현
-- [x] **시리즈 완성도**: Stage 1~5 전체 연결 및 공통 컴포넌트(`PlaybackBar`, `MissionPanel`, `useMissionProgress`) 리팩토링 완료
+- [x] **시리즈 & 허브 완성도**: 허브 메인(`HubHome`) + LAB 01(Stage 1~5) 전체 연결 및 공통 컴포넌트(`PlaybackBar`, `MissionPanel`, `useMissionProgress`) 리팩토링 완료
 - [x] **공학적 검증**: 5개 시뮬레이션 엔진 Vitest 단위 테스트(24개) + `oxlint` + GitHub Actions CI 자동 배포 구축
-- [ ] **실제 유저 피드백 & 내 언어로 설명하기**: 커뮤니티·학부 동기 공유 후 피드백 반영, 면접 치트시트로 모든 Stage 핵심 개념을 스스로 설명할 수 있도록 내재화
+- [ ] **실제 유저 피드백 & 내 언어로 설명하기**: 커뮤니티·학부 동기 공유 후 피드백 반영, 면접 치트시트로 모든 핵심 개념을 스스로 설명할 수 있도록 내재화
 
 ---
 
-## 3. 단계별 로드맵 (Stage 1 ~ 5)
+## 3. 허브 시리즈 로드맵 (LAB 01 ~ 04)
+
+- [x] **허브 메인 & 라우팅** (`HubHome.tsx`, `src/data/labs.ts`, `?lab=&stage=` URL 동기화)
+- [x] **LAB 01 · Click to Disk** *(5단계 · 15개 미션 · 운영 중)*
+- [ ] **LAB 02 · Auth & CORS Lab** *(CORS Preflight · 세션 vs JWT · OAuth 2.0 · XSS/CSRF)*
+- [ ] **LAB 03 · LLM & Agent Lab** *(Tokenizer · Context Window · RAG · Tool Calling 루프)*
+- [ ] **LAB 04 · Docker & Linux Lab** *(Namespace · cgroups 격리 · Dockerfile 레이어 캐시)*
+
+---
+
+## 4. LAB 01 · Click to Disk 상세 로드맵 (Stage 1 ~ 5)
 
 ### 공통 플랫폼 & UX
 - [x] 5단계 통합 탭 네비게이션 및 모바일 우선 상단 퀵 액션·원탭 시나리오 프리셋
 - [x] `localStorage` 기반 15개 미션 진척도 영구 저장 (`미션 X / 15` 배지 & 스테이지별 `✓`)
-- [x] `?stage=` URL 동기화 및 원클릭 링크 복사 공유
+- [x] `?lab=&stage=` URL 동기화 및 원클릭 링크 복사 공유
 - [x] Stage 1~5 연계 **CS · 백엔드 기술면접 치트시트** 플래시카드 모달
 
 ### Stage 1 · 네트워크 입구 *(네트워크 · 인프라)*
