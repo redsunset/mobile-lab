@@ -55,9 +55,9 @@ AI로 프로토타입을 빠르게 만들 수 있는 시대에, 실제 사용자
 - [ ] *(확장)* 가상 메모리 페이지 테이블 / 페이지 폴트 시각화
 
 ### Stage 4 · DB 인덱스 & 트랜잭션 *(데이터베이스)*
-- [ ] 실제 B+Tree 자료구조 삽입·탐색 시뮬레이터
-- [ ] Full Table Scan vs Index Scan의 디스크 I/O 횟수 비교
-- [ ] 트랜잭션 격리 수준(Dirty Read, Lost Update) 충돌 재현
+- [x] B+Tree 인덱스 단건·범위 검색(리프 연결 리스트 순차 탐색) SVG 시뮬레이터
+- [x] Full Table Scan vs Index Scan의 디스크 I/O 횟수 및 100만 건 환산 비교
+- [x] 트랜잭션 격리 수준(READ UNCOMMITTED Dirty Read vs MVCC READ COMMITTED) 재현 및 3종 미션
 
 ### Stage 5 · 트래픽 제어 & SRE *(인프라 · 분산시스템)*
 - [ ] Token Bucket / Sliding Window Rate Limiter 체험

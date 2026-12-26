@@ -38,8 +38,8 @@ export const STAGES: StageDefinition[] = [
     title: 'Stage 4 · DB 인덱스 & 트랜잭션',
     domain: '데이터베이스',
     summary:
-      'B+Tree 인덱스 탐색과 Full Table Scan의 디스크 I/O 차이, 트랜잭션 격리 수준 충돌을 비교합니다.',
-    status: 'coming-soon',
+      'B+Tree 인덱스 탐색(단건·범위 검색)과 Full Table Scan의 디스크 I/O 차이, Dirty Read vs MVCC 격리 수준을 비교합니다.',
+    status: 'available',
   },
   {
     id: 'stage-5-infra',

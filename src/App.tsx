@@ -3,6 +3,7 @@ import { CacheLab } from './components/CacheLab';
 import { ChallengeBar } from './components/ChallengeBar';
 import { ConcurrencyLab } from './components/ConcurrencyLab';
 import { ControlPanel } from './components/ControlPanel';
+import { DatabaseLab } from './components/DatabaseLab';
 import { Header } from './components/Header';
 import { LatencyBreakdown } from './components/LatencyBreakdown';
 import { NetworkCanvas } from './components/NetworkCanvas';
@@ -344,6 +345,8 @@ export function App() {
           <ConcurrencyLab />
         ) : activeStage.id === 'stage-3-cache' ? (
           <CacheLab />
+        ) : activeStage.id === 'stage-4-database' ? (
+          <DatabaseLab />
         ) : (
           <section className="panel roadmap-panel">
             <div className="roadmap-meta">{activeStage.domain} · 준비 중</div>

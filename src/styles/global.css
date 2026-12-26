@@ -1074,5 +1074,19 @@ select {
   border-radius: var(--radius-md);
 }
 
+/* Stage 4: SQL Query Preview Bar */
+.sql-bar {
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  background: hsl(222, 24%, 15%);
+  color: hsl(210, 30%, 94%);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+
 
 
