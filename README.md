@@ -1,1 +1,20 @@
-# mobile-lab
+# Click to Disk
+
+**요청 하나의 여정으로 배우는 CS · 인프라 인터랙티브 랩**
+
+사용자의 클릭 한 번(`POST /api/coupons/claim`)이 브라우저를 떠나 네트워크, 서버 동시성, 캐시, 데이터베이스, 인프라 방어 계층을 통과하는 전체 과정을 직접 조작하며 이해하는 시리즈형 인터랙티브 시뮬레이터입니다.
+
+## 로드맵
+
+- **Stage 1 · 네트워크 입구** *(구현 완료)* — DNS 캐시(HIT/MISS), TCP 3-Way Handshake 및 패킷 손실·재전송(RTO), TLS 1.3, 로드밸런서(Round-Robin vs Health Check 페일오버), 지연 시간 Waterfall 분석, 3종 실전 미션
+- **Stage 2 · 서버 동시성 & 락** *(예정)* — 선착순 쿠폰 Race Condition, Deadlock, Mutex/Semaphore
+- **Stage 3 · 메모리 & 캐시 계층** *(예정)* — LRU 캐시, TTL 만료, Cache Stampede, 가상 메모리 페이지 폴트
+- **Stage 4 · DB 인덱스 & 트랜잭션** *(예정)* — B+Tree 인덱스 vs Full Scan 디스크 I/O, 격리 수준
+- **Stage 5 · 트래픽 제어 & SRE** *(예정)* — Rate Limiter, Circuit Breaker, 오토스케일링
+
+## 로컬 실행
+
+```bash
+npm install
+npm run dev
+```

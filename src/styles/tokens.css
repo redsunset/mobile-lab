@@ -1,0 +1,53 @@
+:root {
+  /* Warm paper editorial engineering palette */
+  --bg-canvas: hsl(40, 23%, 97%);
+  --bg-surface: hsl(0, 0%, 100%);
+  --bg-subtle: hsl(40, 16%, 94%);
+  --bg-muted: hsl(220, 14%, 95%);
+
+  /* Typography & Ink */
+  --ink-primary: hsl(222, 28%, 14%);
+  --ink-secondary: hsl(220, 13%, 38%);
+  --ink-tertiary: hsl(220, 10%, 54%);
+
+  /* Hairlines & Elevation */
+  --border-subtle: hsl(220, 14%, 89%);
+  --border-strong: hsl(220, 14%, 78%);
+  --shadow-sm: 0 1px 2px hsla(222, 28%, 14%, 0.05);
+  --shadow-md: 0 4px 14px hsla(222, 28%, 14%, 0.06);
+
+  /* Semantic Protocol & Status Colors */
+  --accent-primary: hsl(217, 76%, 46%);
+  --accent-primary-hover: hsl(217, 76%, 39%);
+  --accent-primary-soft: hsl(217, 80%, 95%);
+
+  --phase-dns: hsl(198, 72%, 38%);
+  --phase-dns-soft: hsl(198, 70%, 94%);
+
+  --phase-tcp: hsl(217, 76%, 46%);
+  --phase-tcp-soft: hsl(217, 80%, 95%);
+
+  --phase-tls: hsl(160, 66%, 34%);
+  --phase-tls-soft: hsl(160, 56%, 93%);
+
+  --phase-http: hsl(34, 84%, 42%);
+  --phase-http-soft: hsl(36, 86%, 93%);
+
+  --status-success: hsl(154, 64%, 34%);
+  --status-success-soft: hsl(154, 54%, 93%);
+
+  --status-warn: hsl(35, 88%, 44%);
+  --status-warn-soft: hsl(38, 92%, 93%);
+
+  --status-error: hsl(354, 72%, 48%);
+  --status-error-soft: hsl(354, 80%, 95%);
+
+  /* Typography */
+  --font-sans: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing & Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
