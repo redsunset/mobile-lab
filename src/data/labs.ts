@@ -1,8 +1,8 @@
 export type LabId =
   | 'click-to-disk'
-  | 'git-branch-lab'
-  | 'os-memory-lab'
-  | 'linux-shell-lab';
+  | 'auth-cors-lab'
+  | 'llm-agent-lab'
+  | 'docker-linux-lab';
 
 export interface LabDefinition {
   id: LabId;
@@ -26,33 +26,33 @@ export const LABS: LabDefinition[] = [
     status: 'available',
   },
   {
-    id: 'git-branch-lab',
+    id: 'auth-cors-lab',
     order: 2,
-    title: 'Git Internals Lab',
-    subtitle: '커밋 그래프 · 브랜치 · Merge vs Rebase',
+    title: 'Auth & CORS Lab',
+    subtitle: '세션 vs JWT · OAuth 2.0 · CORS 에러 디버깅',
     description:
-      'HEAD와 브랜치 포인터의 동작, Merge와 Rebase가 커밋 히스토리를 바꾸는 방식, 충돌 해결 원리를 시각적으로 실험합니다.',
-    topics: ['Git DAG', 'Rebase', 'Cherry-pick'],
+      '프론트엔드와 백엔드가 매일 마주치는 CORS Preflight 차단 원리, 쿠키·세션과 JWT 토큰 인증, OAuth 2.0 로그인 흐름을 패킷과 헤더로 시각화합니다.',
+    topics: ['CORS', 'JWT · Session', 'OAuth 2.0', 'XSS · CSRF'],
     status: 'planned',
   },
   {
-    id: 'os-memory-lab',
+    id: 'llm-agent-lab',
     order: 3,
-    title: 'Virtual Memory Lab',
-    subtitle: '스택 · 힙 · 페이지 테이블 & TLB',
+    title: 'LLM & Agent Lab',
+    subtitle: '토큰화 · 컨텍스트 윈도우 · RAG · 도구 호출 루프',
     description:
-      '가상 주소가 페이지 테이블과 TLB를 거쳐 물리 메모리에 매핑되고 페이지 폴트가 발생하는 과정을 단계별로 추적합니다.',
-    topics: ['Paging', 'TLB', 'Page Fault'],
+      '현대 AI가 텍스트를 토큰으로 쪼개고, 컨텍스트와 RAG 문서 검색을 거쳐 외부 도구(Tool Use)를 호출하며 문제를 해결하는 에이전트 루프를 체험합니다.',
+    topics: ['Tokenizer', 'Context Window', 'RAG', 'Tool Calling'],
     status: 'planned',
   },
   {
-    id: 'linux-shell-lab',
+    id: 'docker-linux-lab',
     order: 4,
-    title: 'Linux & Container Lab',
-    subtitle: '프로세스 · 권한 · 네임스페이스 격리',
+    title: 'Docker & Linux Lab',
+    subtitle: '네임스페이스 격리 · cgroups · 이미지 레이어 캐시',
     description:
-      '리눅스 프로세스 트리, 파일 권한, 네임스페이스와 cgroups로 컨테이너가 격리되는 원리를 직접 만져보며 이해합니다.',
-    topics: ['Linux', 'Namespace', 'cgroups'],
+      '컨테이너가 VM과 어떻게 다른지, 리눅스 네임스페이스·cgroups 격리와 Dockerfile 레이어 캐시 최적화 원리를 직접 만져보며 이해합니다.',
+    topics: ['Docker', 'Namespace', 'cgroups', 'Layer Cache'],
     status: 'planned',
   },
 ];
